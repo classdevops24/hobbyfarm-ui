@@ -108,6 +108,7 @@ export class VerificationService {
     );
 
     if (pendingTasks.length === 0) {
+      this._verifications.next(this._verifications.value);
       return EMPTY as Observable<ServerResponse>;
     }
 
