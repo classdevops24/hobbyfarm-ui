@@ -87,7 +87,14 @@ export class VerificationService {
     if (!verification || !verification.tasks?.length) {
       return EMPTY as Observable<ServerResponse>;
     }
-    const body = [verification];
+
+    const pendingTasks = verification.tasks.filter((task) => !task.success);
+
+    if (pendingTasks.length === 0) {
+      return EMPTY as Observable<ServerResponse>;
+    }
+
+    const body = [{ ...verification, tasks: pendingTasks }];
 
     return this.useShellClient(vm.ws_endpoint)
       .post('/verify', body)
