@@ -2,7 +2,7 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { VM } from 'src/app/VM';
 import { VerificationService } from 'src/app/services/verification.service';
 import { Task, TaskVerification } from '../taskVerification.type';
-import { take, takeUntil } from 'rxjs/operators';
+import { take, takeUntil, finalize } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
 interface TaskWithNodeName extends Task {
@@ -35,9 +35,9 @@ export class TaskModalComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.verificationService.currentVerifications
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((currentVeriications: Map<string, TaskVerification>) => {
+      .subscribe((currentVerifications: Map<string, TaskVerification>) => {
         const updatedTasks: TaskWithNodeName[] = [];
-        currentVeriications.forEach((taskVerification) => {
+        currentVerifications.forEach((taskVerification) => {
           taskVerification.tasks?.forEach((task) => {
             updatedTasks.push({ ...task, vm_name: taskVerification.vm_name });
           });
@@ -71,24 +71,30 @@ export class TaskModalComponent implements OnInit, OnDestroy {
   verify() {
     this.forceUpdateIfModalOpen = true;
     this.loading = true;
-    let count = 0;
+
+    const vmCount = this.vms?.size ?? 0;
+    if (vmCount === 0) {
+      this.loading = false;
+      return;
+    }
+
+    let completed = 0;
+
     this.vms.forEach((vm, name) => {
       this.verificationService
         .verify(vm, name)
-        .pipe(take(1))
+        .pipe(
+          take(1),
+          finalize(() => {
+            completed++;
+            if (completed === vmCount) {
+              this.loading = false;
+            }
+          }),
+        )
         .subscribe({
-          next: () => {
-            count++;
-            if (count == this.vms.size) {
-              this.loading = false;
-            }
-          },
-          error: () => {
-            count++;
-            if (count == this.vms.size) {
-              this.loading = false;
-            }
-          },
+          error: (error) =>
+            console.error('[task modal] verification failed:', error),
         });
     });
   }

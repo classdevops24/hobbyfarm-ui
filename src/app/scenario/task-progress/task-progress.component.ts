@@ -45,8 +45,8 @@ export class TaskProgressComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     this.verificationService.currentVerifications.subscribe(
-      (currentVeriications: Map<string, TaskVerification>) => {
-        const taskList: Task[] = this.buildTaskList(currentVeriications);
+      (currentVerifications: Map<string, TaskVerification>) => {
+        const taskList: Task[] = this.buildTaskList(currentVerifications);
 
         console.log('[progress] tasks received:', taskList.map((task) => ({
           name: task.name,
