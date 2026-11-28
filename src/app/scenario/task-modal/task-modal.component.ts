@@ -93,8 +93,7 @@ export class TaskModalComponent implements OnInit, OnDestroy {
           }),
         )
         .subscribe({
-          error: (error) =>
-            console.error('[task modal] verification failed:', error),
+          error: () => {},
         });
     });
   }

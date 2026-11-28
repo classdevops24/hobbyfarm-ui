@@ -48,18 +48,8 @@ export class TaskProgressComponent implements AfterViewInit, OnDestroy {
       (currentVerifications: Map<string, TaskVerification>) => {
         const taskList: Task[] = this.buildTaskList(currentVerifications);
 
-        console.log('[progress] tasks received:', taskList.map((task) => ({
-          name: task.name,
-          success: task.success,
-        })));
-
         this.tasks = taskList.length;
         this.index = taskList.filter((task) => !!task.success).length ?? 0;
-
-        console.log('[progress] completion count:', {
-          total: this.tasks,
-          successful: this.index,
-        });
 
         if (!this.percentages && this.tasks > 0) {
           this.buildPercentagesArray();
@@ -79,12 +69,6 @@ export class TaskProgressComponent implements AfterViewInit, OnDestroy {
           this.circle.nativeElement.style.fill =
             'var(--clr-global-hover-bg-color, #f6f6f6)'; // Task BG color
         }
-        console.log('[progress] completion styling:', {
-          complete: this.tasks === this.index,
-          stroke: this.circle.nativeElement.style.stroke,
-          fill: this.circle.nativeElement.style.fill,
-          offset: this.circle.nativeElement.style.strokeDashoffset,
-        });
       },
     );
     const radius = this.circle.nativeElement.r.baseVal.value;
@@ -130,8 +114,6 @@ export class TaskProgressComponent implements AfterViewInit, OnDestroy {
   }
 
   verifyAll() {
-
-    console.log('[verifyAll] VM names:', [...this._vms.keys()]);
 
     const verifyCalls: Observable<ServerResponse>[] = [];
     this._vms.forEach((vm, name) => {

@@ -85,27 +85,11 @@ export class VerificationService {
   verify(vm: VM, vmName: string) {
     const verification = this.verificationTaskRequests.get(vmName);
 
-    console.log(
-      '[verify] stored tasks:',
-      vmName,
-      verification?.tasks?.map((task) => ({
-        name: task.name,
-        success: task.success,
-      })),
-    );
-
-
     if (!verification || !verification.tasks?.length) {
       return EMPTY as Observable<ServerResponse>;
     }
 
     const pendingTasks = verification.tasks.filter((task) => !task.success);
-
-    console.log(
-      '[verify] pending tasks:',
-      vmName,
-      pendingTasks.map((task) => task.name),
-    );
 
     if (pendingTasks.length === 0) {
       return EMPTY as Observable<ServerResponse>;
@@ -147,19 +131,6 @@ export class VerificationService {
       },
     );
     this._verifications.next(this._verifications.value);
-
-    console.log(
-      '[publish] stored tasks after response:',
-      Array.from(this.verificationTaskRequests.entries()).map(
-        ([vmName, verification]) => ({
-          vmName,
-          tasks: verification.tasks?.map((task) => ({
-            name: task.name,
-            success: task.success,
-          })),
-        }),
-      ),
-    );
 
   }
 }
